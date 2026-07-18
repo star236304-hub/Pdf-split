@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF 분할기</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+  :root{
+    --paper:#f6f4ef;
+    --ink:#1e2320;
+    --line:#c9c2b2;
+    --accent:#3d5a4c;
+    --accent-soft:#e4ebe6;
+    --danger:#a0453a;
+    --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    --serif: "Source Serif 4", Georgia, serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--serif);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:48px 20px;
+  }
+  .sheet{
+    width:100%;
+    max-width:720px;
+  }
+  header{
+    border-bottom:2px solid var(--ink);
+    padding-bottom:18px;
+    margin-bottom:32px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+  }
+  header h1{
+    font-size:28px;
+    margin:0;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  header span{
+    font-family:var(--mono);
+    font-size:12px;
+    color:#6b6455;
+    letter-spacing:0.04em;
+  }
+  .dropzone{
+    border:1.5px dashed var(--line);
+    border-radius:2px;
+    padding:40px 24px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+    background:#fff;
+  }
+  .dropzone.drag{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .dropzone p{
+    margin:0 0 6px;
+    font-size:16px;
+  }
+  .dropzone small{
+    font-family:var(--mono);
+    font-size:12px;
+    color:#8a8371;
+  }
+  input[type=file]{display:none;}
+
+  .filecard{
+    display:none;
+    margin-top:20px;
+    border:1px solid var(--line);
+    background:#fff;
+    padding:18px 20px;
+  }
+  .filecard.show{display:block;}
+  .filecard .name{
+    font-weight:600;
+    font-size:15px;
+    word-break:break-all;
+  }
+  .filecard .meta{
+    font-family:var(--mono);
+    font-size:12px;
+    color:#6b6455;
+    margin-top:4px;
+  }
+
+  .section{margin-top:28px;}
+  .section h2{
+    font-size:13px;
+    font-family:var(--mono);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:#6b6455;
+    margin:0 0 10px;
+    font-weight:600;
+  }
+
+  .pagebar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:14px;
+  }
+  .pagechip{
+    width:34px;
+    height:34px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:var(--mono);
+    font-size:12px;
+    border:1px solid var(--line);
+    background:#fff;
+    cursor:pointer;
+    user-select:none;
+    position:relative;
+    transition:background .1s ease;
+  }
+  .pagechip:hover{border-color:var(--accent);}
+  .pagechip.cut::after{
+    content:"";
+    position:absolute;
+    right:-4px;
+    top:-4px;
+    bottom:-4px;
+    width:3px;
+    background:var(--accent);
+  }
+  .hint{
+    font-size:13px;
+    color:#6b6455;
+    margin:0 0 14px;
+    line-height:1.5;
+  }
+
+  input[type=text]{
+    width:100%;
+    padding:12px 14px;
+    font-family:var(--mono);
+    font-size:14px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+  }
+  input[type=text]:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+
+  .preview{
+    margin-top:16px;
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+  .part{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 14px;
+    border:1px solid var(--line);
+    border-top:none;
+    background:#fff;
+    font-size:13px;
+  }
+  .preview .part:first-child{border-top:1px solid var(--line);}
+  .part .label{font-family:var(--mono); color:#6b6455;}
+  .part .range{font-weight:600;}
+
+  button.primary{
+    margin-top:22px;
+    width:100%;
+    padding:14px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    font-family:var(--serif);
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  button.primary:hover{background:var(--accent);}
+  button.primary:disabled{
+    background:#bcb6a5;
+    cursor:not-allowed;
+  }
+
+  .downloads{margin-top:20px;}
+  .dl{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 16px;
+    background:#fff;
+    border:1px solid var(--line);
+    margin-bottom:8px;
+  }
+  .dl a{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--accent);
+    text-decoration:none;
+    font-weight:600;
+  }
+  .dl a:hover{text-decoration:underline;}
+  .dl span{font-size:13px; color:#6b6455;}
+  .savebtn{
+    font-family:var(--serif);
+    font-size:13px;
+    font-weight:600;
+    color:var(--paper);
+    background:var(--accent);
+    border:none;
+    padding:8px 14px;
+    cursor:pointer;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .savebtn:hover{background:var(--ink);}
+
+  .error{
+    margin-top:14px;
+    padding:10px 14px;
+    background:#fbebe8;
+    border:1px solid var(--danger);
+    color:var(--danger);
+    font-size:13px;
+    display:none;
+  }
+  .error.show{display:block;}
+
+  footer{
+    margin-top:40px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:#a39c8a;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <h1>PDF 분할기</h1>
+    <span>SPLIT · LOCAL ONLY</span>
+  </header>
+
+  <div class="dropzone" id="dropzone">
+    <p>여기로 PDF를 끌어다 놓거나 클릭해서 선택하세요</p>
+    <small>파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다</small>
+    <input type="file" id="fileInput" accept="application/pdf">
+  </div>
+
+  <div class="filecard" id="filecard">
+    <div class="name" id="fname"></div>
+    <div class="meta" id="fmeta"></div>
+  </div>
+
+  <div class="section" id="pageSection" style="display:none;">
+    <h2>분할 지점 선택</h2>
+    <p class="hint">페이지 번호를 클릭하면 그 페이지 뒤에서 잘립니다. 여러 번 클릭해 여러 지점을 지정할 수 있어요.</p>
+    <div class="pagebar" id="pagebar"></div>
+
+    <h2>또는 직접 입력</h2>
+    <p class="hint">쉼표로 구분해서 자를 지점을 입력하세요. 예: <b>3, 7</b> → 1-3, 4-7, 8-끝 세 파일로 분할</p>
+    <input type="text" id="manualInput" placeholder="예: 3, 7">
+
+    <div class="section">
+      <h2>분할 결과 미리보기</h2>
+      <div class="preview" id="preview"></div>
+    </div>
+
+    <button class="primary" id="splitBtn">분할해서 다운로드</button>
+    <div class="error" id="error"></div>
+    <div class="downloads" id="downloads"></div>
+  </div>
+
+  <footer>pdf-lib · 브라우저 로컬 처리, 파일 업로드 없음</footer>
+</div>
+
+<script>
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const filecard = document.getElementById('filecard');
+const fname = document.getElementById('fname');
+const fmeta = document.getElementById('fmeta');
+const pageSection = document.getElementById('pageSection');
+const pagebar = document.getElementById('pagebar');
+const manualInput = document.getElementById('manualInput');
+const preview = document.getElementById('preview');
+const splitBtn = document.getElementById('splitBtn');
+const errorBox = document.getElementById('error');
+const downloadsBox = document.getElementById('downloads');
+
+let pdfBytes = null;
+let pageCount = 0;
+let cutSet = new Set();
+let currentFilename = 'document';
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+
+async function handleFile(file) {
+  showError('');
+  if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+    showError('PDF 파일만 업로드할 수 있어요.');
+    return;
+  }
+  currentFilename = file.name.replace(/\.pdf$/i, '');
+  const buf = await file.arrayBuffer();
+  try {
+    const doc = await PDFLib.PDFDocument.load(buf);
+    pageCount = doc.getPageCount();
+    pdfBytes = buf;
+  } catch (err) {
+    showError('PDF를 읽는 데 실패했어요. 파일이 손상되지 않았는지 확인해주세요.');
+    return;
+  }
+
+  fname.textContent = file.name;
+  fmeta.textContent = `${pageCount}쪽 · ${(file.size/1024/1024).toFixed(2)}MB`;
+  filecard.classList.add('show');
+  pageSection.style.display = 'block';
+  downloadsBox.innerHTML = '';
+  cutSet = new Set();
+  manualInput.value = '';
+  renderPagebar();
+  renderPreview();
+}
+
+function renderPagebar() {
+  pagebar.innerHTML = '';
+  for (let i = 1; i <= pageCount; i++) {
+    const chip = document.createElement('div');
+    chip.className = 'pagechip';
+    chip.textContent = i;
+    if (i === pageCount) chip.style.visibility = 'hidden' === undefined ? '' : chip.style.visibility;
+    if (cutSet.has(i)) chip.classList.add('cut');
+    if (i < pageCount) {
+      chip.addEventListener('click', () => {
+        if (cutSet.has(i)) cutSet.delete(i); else cutSet.add(i);
+        syncManualFromCuts();
+        renderPagebar();
+        renderPreview();
+      });
+    } else {
+      chip.style.opacity = '0.35';
+      chip.style.cursor = 'default';
+    }
+    pagebar.appendChild(chip);
+  }
+}
+
+function syncManualFromCuts() {
+  const sorted = Array.from(cutSet).sort((a,b)=>a-b);
+  manualInput.value = sorted.join(', ');
+}
+
+manualInput.addEventListener('input', () => {
+  const parsed = parseManual(manualInput.value);
+  cutSet = new Set(parsed);
+  renderPagebar();
+  renderPreview();
+});
+
+function parseManual(str) {
+  return str.split(',')
+    .map(s => parseInt(s.trim(), 10))
+    .filter(n => !isNaN(n) && n >= 1 && n < pageCount);
+}
+
+function getRanges() {
+  const cuts = Array.from(cutSet).sort((a,b)=>a-b);
+  const ranges = [];
+  let start = 1;
+  for (const c of cuts) {
+    ranges.push([start, c]);
+    start = c + 1;
+  }
+  ranges.push([start, pageCount]);
+  return ranges;
+}
+
+function renderPreview() {
+  preview.innerHTML = '';
+  if (!pageCount) return;
+  const ranges = getRanges();
+  ranges.forEach((r, idx) => {
+    const div = document.createElement('div');
+    div.className = 'part';
+    const label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = `PART ${idx+1}`;
+    const range = document.createElement('span');
+    range.className = 'range';
+    range.textContent = r[0] === r[1] ? `${r[0]}쪽` : `${r[0]}–${r[1]}쪽 (${r[1]-r[0]+1}쪽)`;
+    div.appendChild(label);
+    div.appendChild(range);
+    preview.appendChild(div);
+  });
+}
+
+function showError(msg) {
+  if (!msg) { errorBox.classList.remove('show'); errorBox.textContent=''; return; }
+  errorBox.textContent = msg;
+  errorBox.classList.add('show');
+}
+
+splitBtn.addEventListener('click', async () => {
+  showError('');
+  if (!pdfBytes) { showError('먼저 PDF를 업로드해주세요.'); return; }
+  const ranges = getRanges();
+  if (ranges.length < 2) { showError('분할 지점을 하나 이상 선택해주세요.'); return; }
+
+  splitBtn.disabled = true;
+  splitBtn.textContent = '분할 중...';
+  downloadsBox.innerHTML = '';
+
+  try {
+    const srcDoc = await PDFLib.PDFDocument.load(pdfBytes);
+    for (let idx = 0; idx < ranges.length; idx++) {
+      const [start, end] = ranges[idx];
+      const newDoc = await PDFLib.PDFDocument.create();
+      const indices = [];
+      for (let p = start; p <= end; p++) indices.push(p - 1);
+      const copied = await newDoc.copyPages(srcDoc, indices);
+      copied.forEach(p => newDoc.addPage(p));
+      const bytes = await newDoc.save();
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const filename = `${currentFilename}_part${idx+1}_p${start}-${end}.pdf`;
+
+      const row = document.createElement('div');
+      row.className = 'dl';
+
+      const left = document.createElement('div');
+      left.style.display = 'flex';
+      left.style.flexDirection = 'column';
+      const nameEl = document.createElement('span');
+      nameEl.textContent = filename;
+      nameEl.style.fontFamily = 'var(--mono)';
+      nameEl.style.fontSize = '12px';
+      const sizeEl = document.createElement('span');
+      sizeEl.textContent = `${end-start+1}쪽`;
+      sizeEl.style.fontSize = '11px';
+      sizeEl.style.color = '#a39c8a';
+      left.appendChild(nameEl);
+      left.appendChild(sizeEl);
+
+      const btn = document.createElement('button');
+      btn.className = 'savebtn';
+      btn.textContent = '저장 / 공유';
+      btn.addEventListener('click', () => saveOrShare(blob, filename, btn));
+
+      row.appendChild(left);
+      row.appendChild(btn);
+      downloadsBox.appendChild(row);
+    }
+  } catch (err) {
+    showError('분할 중 오류가 발생했어요: ' + err.message);
+  } finally {
+    splitBtn.disabled = false;
+    splitBtn.textContent = '분할해서 다운로드';
+  }
+});
+
+async function saveOrShare(blob, filename, btn) {
+  const originalText = btn.textContent;
+  try {
+    if (window.File && navigator.canShare) {
+      const file = new File([blob], filename, { type: 'application/pdf' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return;
+      }
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return; // user cancelled share sheet, don't fall back
+  }
+
+  // Fallback: try a normal anchor download first (works on most desktop browsers)
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    btn.textContent = '✓ 다운로드 시도됨';
+    setTimeout(() => { btn.textContent = originalText; }, 2000);
+    return;
+  } catch (e) {}
+
+  // Last resort: open as a data URL in a new tab so the user can use the PDF
+  // viewer's own share/save button (reliable on iOS Safari)
+  const reader = new FileReader();
+  reader.onload = () => {
+    const win = window.open();
+    if (win) {
+      win.location.href = reader.result;
+    } else {
+      showError('새 탭이 차단됐어요. 팝업 차단을 해제하고 다시 시도해주세요.');
+    }
+  };
+  reader.readAsDataURL(blob);
+}
+</script>
+</body>
+</html>
