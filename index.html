@@ -7,255 +7,124 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <style>
   :root{
-    --paper:#f6f4ef;
-    --ink:#1e2320;
-    --line:#c9c2b2;
-    --accent:#3d5a4c;
-    --accent-soft:#e4ebe6;
-    --danger:#a0453a;
-    --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
-    --serif: "Source Serif 4", Georgia, serif;
+    --paper:#f6f4ef; --ink:#1e2320; --line:#c9c2b2;
+    --accent:#3d5a4c; --accent-soft:#e4ebe6;
+    --common:#c98a2b; --danger:#a0453a; --reorder:#3a5f8a;
+    --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+    --serif:"Source Serif 4",Georgia,serif;
   }
   *{box-sizing:border-box;}
-  body{
-    margin:0;
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--serif);
-    min-height:100vh;
-    display:flex;
-    justify-content:center;
-    padding:48px 20px;
-  }
-  .sheet{
-    width:100%;
-    max-width:720px;
-  }
-  header{
-    border-bottom:2px solid var(--ink);
-    padding-bottom:18px;
-    margin-bottom:32px;
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-  }
-  header h1{
-    font-size:28px;
-    margin:0;
-    font-weight:600;
-    letter-spacing:-0.01em;
-  }
-  header span{
-    font-family:var(--mono);
-    font-size:12px;
-    color:#6b6455;
-    letter-spacing:0.04em;
-  }
-  .dropzone{
-    border:1.5px dashed var(--line);
-    border-radius:2px;
-    padding:40px 24px;
-    text-align:center;
-    cursor:pointer;
-    transition:border-color .15s ease, background .15s ease;
-    background:#fff;
-  }
-  .dropzone.drag{
-    border-color:var(--accent);
-    background:var(--accent-soft);
-  }
-  .dropzone p{
-    margin:0 0 6px;
-    font-size:16px;
-  }
-  .dropzone small{
-    font-family:var(--mono);
-    font-size:12px;
-    color:#8a8371;
-  }
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
+    min-height:100vh;display:flex;justify-content:center;padding:48px 20px;}
+  .sheet{width:100%;max-width:820px;}
+  header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:32px;
+    display:flex;justify-content:space-between;align-items:flex-end;}
+  header h1{font-size:28px;margin:0;font-weight:600;letter-spacing:-0.01em;}
+  header span{font-family:var(--mono);font-size:12px;color:#6b6455;letter-spacing:0.04em;}
+
+  .dropzone{border:1.5px dashed var(--line);border-radius:2px;padding:40px 24px;
+    text-align:center;cursor:pointer;transition:border-color .15s,background .15s;background:#fff;}
+  .dropzone.drag{border-color:var(--accent);background:var(--accent-soft);}
+  .dropzone p{margin:0 0 6px;font-size:16px;}
+  .dropzone small{font-family:var(--mono);font-size:12px;color:#8a8371;}
   input[type=file]{display:none;}
 
-  .filecard{
-    display:none;
-    margin-top:20px;
-    border:1px solid var(--line);
-    background:#fff;
-    padding:18px 20px;
-  }
+  .filecard{display:none;margin-top:20px;border:1px solid var(--line);background:#fff;padding:18px 20px;}
   .filecard.show{display:block;}
-  .filecard .name{
-    font-weight:600;
-    font-size:15px;
-    word-break:break-all;
-  }
-  .filecard .meta{
-    font-family:var(--mono);
-    font-size:12px;
-    color:#6b6455;
-    margin-top:4px;
-  }
+  .filecard .name{font-weight:600;font-size:15px;word-break:break-all;}
+  .filecard .meta{font-family:var(--mono);font-size:12px;color:#6b6455;margin-top:4px;}
 
   .section{margin-top:28px;}
-  .section h2{
-    font-size:13px;
-    font-family:var(--mono);
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    color:#6b6455;
-    margin:0 0 10px;
-    font-weight:600;
-  }
+  .section h2{font-size:13px;font-family:var(--mono);letter-spacing:0.08em;
+    text-transform:uppercase;color:#6b6455;margin:0 0 10px;font-weight:600;}
 
-  .pagebar{
-    display:flex;
-    flex-wrap:wrap;
-    gap:6px;
-    margin-bottom:14px;
-  }
-  .pagechip{
-    width:34px;
-    height:34px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-family:var(--mono);
-    font-size:12px;
-    border:1px solid var(--line);
-    background:#fff;
-    cursor:pointer;
-    user-select:none;
-    position:relative;
-    transition:background .1s ease;
-  }
-  .pagechip:hover{border-color:var(--accent);}
-  .pagechip.cut::after{
-    content:"";
-    position:absolute;
-    right:-4px;
-    top:-4px;
-    bottom:-4px;
-    width:3px;
-    background:var(--accent);
-  }
-  .hint{
-    font-size:13px;
-    color:#6b6455;
-    margin:0 0 14px;
-    line-height:1.5;
-  }
+  .modebar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .modebtn{font-family:var(--serif);font-size:14px;font-weight:600;padding:9px 14px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;
+    display:flex;align-items:center;gap:7px;}
+  .modebtn .dot{width:11px;height:11px;border-radius:2px;display:inline-block;}
+  .modebtn.active{border-color:var(--ink);background:var(--ink);color:var(--paper);}
+  .modebtn[data-mode=cut] .dot{background:var(--accent);}
+  .modebtn[data-mode=common] .dot{background:var(--common);}
+  .modebtn[data-mode=exclude] .dot{background:var(--danger);}
+  .modebtn[data-mode=reorder] .dot{background:var(--reorder);}
 
-  input[type=text]{
-    width:100%;
-    padding:12px 14px;
-    font-family:var(--mono);
-    font-size:14px;
-    border:1px solid var(--line);
-    background:#fff;
-    color:var(--ink);
-  }
-  input[type=text]:focus{
-    outline:none;
-    border-color:var(--accent);
-  }
+  .hint{font-size:13px;color:#6b6455;margin:0 0 14px;line-height:1.55;}
+  .hint b{color:var(--ink);}
 
-  .preview{
-    margin-top:16px;
-    display:flex;
-    flex-direction:column;
-    gap:0;
-  }
-  .part{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:10px 14px;
-    border:1px solid var(--line);
-    border-top:none;
-    background:#fff;
-    font-size:13px;
-  }
+  .autorow{display:flex;gap:8px;margin-bottom:20px;align-items:center;flex-wrap:wrap;}
+  .autorow input[type=number]{width:80px;padding:10px 12px;font-family:var(--mono);font-size:14px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);}
+  .autorow button{font-family:var(--serif);font-size:14px;font-weight:600;padding:10px 16px;
+    border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;}
+  .autorow button:hover{background:var(--ink);color:var(--paper);}
+  .autorow label{font-size:13px;color:#6b6455;}
+
+  .thumbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));
+    gap:12px;margin-bottom:14px;}
+  .thumb{position:relative;cursor:pointer;user-select:none;border:1px solid var(--line);
+    background:#fff;padding:4px;transition:border-color .1s, opacity .1s;}
+  .thumb:hover{border-color:var(--accent);}
+  .thumb[draggable="true"]{cursor:grab;}
+  .thumb.dragging{opacity:.35;}
+  .thumb canvas,.thumb .ph{width:100%;height:auto;display:block;background:#efece4;}
+  .thumb .ph{aspect-ratio:1/1.414;display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:11px;color:#b5ae9c;}
+  .thumb .pnum{position:absolute;left:6px;bottom:6px;background:rgba(30,35,32,.82);color:#fff;
+    font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:2px;}
+  .thumb.common{border-color:var(--common);box-shadow:0 0 0 2px var(--common) inset;}
+  .thumb.common .tag{position:absolute;top:6px;left:6px;background:var(--common);color:#fff;
+    font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:2px;}
+  .thumb.exclude{opacity:.5;border-color:var(--danger);}
+  .thumb.exclude .tag{position:absolute;top:6px;left:6px;background:var(--danger);color:#fff;
+    font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:2px;}
+  .thumb.cut::after{content:"✂";position:absolute;right:-9px;top:50%;transform:translateY(-50%);
+    background:var(--accent);color:#fff;font-size:12px;width:20px;height:20px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;z-index:2;}
+  .thumb.cut{box-shadow:3px 0 0 0 var(--accent);}
+
+  .legend{font-size:12px;color:#6b6455;display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;}
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .legend .box{width:12px;height:12px;border-radius:2px;display:inline-block;border:1px solid var(--line);}
+
+  input[type=text]{width:100%;padding:12px 14px;font-family:var(--mono);font-size:14px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);}
+  input[type=text]:focus{outline:none;border-color:var(--accent);}
+
+  .preview{margin-top:16px;display:flex;flex-direction:column;gap:0;}
+  .part{padding:10px 14px;border:1px solid var(--line);border-top:none;background:#fff;font-size:13px;}
   .preview .part:first-child{border-top:1px solid var(--line);}
-  .part .label{font-family:var(--mono); color:#6b6455;}
-  .part .range{font-weight:600;}
+  .part .toprow{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .part .label{font-family:var(--mono);color:#6b6455;}
+  .part .range{font-weight:600;text-align:right;}
+  .part .range small{display:block;font-weight:400;color:#a39c8a;font-family:var(--mono);font-size:11px;}
+  .part .namewrap{display:flex;align-items:center;gap:0;}
+  .part .namewrap input{border:1px solid var(--line);padding:8px 10px;font-family:var(--mono);
+    font-size:12px;flex:1;}
+  .part .namewrap span{font-family:var(--mono);font-size:12px;color:#a39c8a;padding:8px 8px 8px 0;
+    border:1px solid var(--line);border-left:none;background:#faf9f6;}
 
-  button.primary{
-    margin-top:22px;
-    width:100%;
-    padding:14px;
-    background:var(--ink);
-    color:var(--paper);
-    border:none;
-    font-family:var(--serif);
-    font-size:16px;
-    font-weight:600;
-    cursor:pointer;
-    transition:background .15s ease;
-  }
+  button.primary{margin-top:22px;width:100%;padding:14px;background:var(--ink);color:var(--paper);
+    border:none;font-family:var(--serif);font-size:16px;font-weight:600;cursor:pointer;transition:background .15s;}
   button.primary:hover{background:var(--accent);}
-  button.primary:disabled{
-    background:#bcb6a5;
-    cursor:not-allowed;
-  }
+  button.primary:disabled{background:#bcb6a5;cursor:not-allowed;}
 
   .downloads{margin-top:20px;}
-  .dl{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:12px 16px;
-    background:#fff;
-    border:1px solid var(--line);
-    margin-bottom:8px;
-  }
-  .dl a{
-    font-family:var(--mono);
-    font-size:13px;
-    color:var(--accent);
-    text-decoration:none;
-    font-weight:600;
-  }
-  .dl a:hover{text-decoration:underline;}
-  .dl span{font-size:13px; color:#6b6455;}
-  .savebtn{
-    font-family:var(--serif);
-    font-size:13px;
-    font-weight:600;
-    color:var(--paper);
-    background:var(--accent);
-    border:none;
-    padding:8px 14px;
-    cursor:pointer;
-    white-space:nowrap;
-    flex-shrink:0;
-  }
+  .dl{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;
+    background:#fff;border:1px solid var(--line);margin-bottom:8px;gap:12px;}
+  .savebtn{font-family:var(--serif);font-size:13px;font-weight:600;color:var(--paper);
+    background:var(--accent);border:none;padding:9px 16px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
   .savebtn:hover{background:var(--ink);}
 
-  .error{
-    margin-top:14px;
-    padding:10px 14px;
-    background:#fbebe8;
-    border:1px solid var(--danger);
-    color:var(--danger);
-    font-size:13px;
-    display:none;
-  }
+  .error{margin-top:14px;padding:10px 14px;background:#fbebe8;border:1px solid var(--danger);
+    color:var(--danger);font-size:13px;display:none;}
   .error.show{display:block;}
-
-  footer{
-    margin-top:40px;
-    font-family:var(--mono);
-    font-size:11px;
-    color:#a39c8a;
-    text-align:center;
-  }
+  footer{margin-top:40px;font-family:var(--mono);font-size:11px;color:#a39c8a;text-align:center;}
 </style>
 </head>
 <body>
 <div class="sheet">
-  <header>
-    <h1>PDF 분할기</h1>
-    <span>SPLIT · LOCAL ONLY</span>
-  </header>
+  <header><h1>PDF 분할기</h1><span>SPLIT · LOCAL ONLY</span></header>
 
   <div class="dropzone" id="dropzone">
     <p>여기로 PDF를 끌어다 놓거나 클릭해서 선택하세요</p>
@@ -269,16 +138,39 @@
   </div>
 
   <div class="section" id="pageSection" style="display:none;">
-    <h2>분할 지점 선택</h2>
-    <p class="hint">페이지 번호를 클릭하면 그 페이지 뒤에서 잘립니다. 여러 번 클릭해 여러 지점을 지정할 수 있어요.</p>
-    <div class="pagebar" id="pagebar"></div>
+    <h2>편집 모드</h2>
+    <p class="hint">모드를 고른 뒤 아래 페이지 썸네일을 탭(또는 드래그)하세요.
+      <br><b>분할점</b> = 그 페이지 뒤에서 자르기 &nbsp;·&nbsp;
+      <b>공통포함</b> = 모든 분할본에 원래 위치대로 넣기(표지·목차·부록) &nbsp;·&nbsp;
+      <b>제외</b> = 결과물에서 완전히 빼기 &nbsp;·&nbsp;
+      <b>순서변경</b> = 썸네일을 드래그해서 페이지 순서 바꾸기</p>
+    <div class="modebar" id="modebar">
+      <button class="modebtn active" data-mode="cut"><span class="dot"></span>분할점</button>
+      <button class="modebtn" data-mode="common"><span class="dot"></span>공통포함</button>
+      <button class="modebtn" data-mode="exclude"><span class="dot"></span>제외</button>
+      <button class="modebtn" data-mode="reorder"><span class="dot"></span>순서변경</button>
+    </div>
 
-    <h2>또는 직접 입력</h2>
-    <p class="hint">쉼표로 구분해서 자를 지점을 입력하세요. 예: <b>3, 7</b> → 1-3, 4-7, 8-끝 세 파일로 분할</p>
+    <div class="autorow">
+      <label>자동 분할:</label>
+      <input type="number" id="autoN" min="1" placeholder="예: 10">
+      <button id="autoBtn">쪽마다 자동 적용</button>
+    </div>
+
+    <div class="thumbgrid" id="thumbgrid"></div>
+    <div class="legend">
+      <span><span class="box" style="background:var(--common)"></span>공통포함</span>
+      <span><span class="box" style="background:#f0e4e2;border-color:var(--danger)"></span>제외</span>
+      <span>✂ 분할점</span>
+      <span>순서변경 모드에서 드래그로 재배열</span>
+    </div>
+
+    <h2>분할점 직접 입력</h2>
+    <p class="hint">쉼표로 구분해 자를 지점을 입력하세요. 예: <b>3, 7</b></p>
     <input type="text" id="manualInput" placeholder="예: 3, 7">
 
     <div class="section">
-      <h2>분할 결과 미리보기</h2>
+      <h2>분할 결과 미리보기 · 파일명 지정</h2>
       <div class="preview" id="preview"></div>
     </div>
 
@@ -287,244 +179,324 @@
     <div class="downloads" id="downloads"></div>
   </div>
 
-  <footer>pdf-lib · 브라우저 로컬 처리, 파일 업로드 없음</footer>
+  <footer>pdf-lib + pdf.js · 브라우저 로컬 처리, 파일 업로드 없음</footer>
 </div>
 
-<script>
-const dropzone = document.getElementById('dropzone');
-const fileInput = document.getElementById('fileInput');
-const filecard = document.getElementById('filecard');
-const fname = document.getElementById('fname');
-const fmeta = document.getElementById('fmeta');
-const pageSection = document.getElementById('pageSection');
-const pagebar = document.getElementById('pagebar');
-const manualInput = document.getElementById('manualInput');
-const preview = document.getElementById('preview');
-const splitBtn = document.getElementById('splitBtn');
-const errorBox = document.getElementById('error');
-const downloadsBox = document.getElementById('downloads');
+<script type="module">
+import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/5.4.149/pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/5.4.149/pdf.worker.min.mjs';
+window.__pdfjsLib = pdfjsLib;
+startApp(pdfjsLib);
 
-let pdfBytes = null;
-let pageCount = 0;
-let cutSet = new Set();
-let currentFilename = 'document';
+function startApp(pdfjsLib){
+const $ = id => document.getElementById(id);
+const dropzone=$('dropzone'), fileInput=$('fileInput'), filecard=$('filecard'),
+  fname=$('fname'), fmeta=$('fmeta'), pageSection=$('pageSection'), thumbgrid=$('thumbgrid'),
+  manualInput=$('manualInput'), preview=$('preview'), splitBtn=$('splitBtn'),
+  errorBox=$('error'), downloadsBox=$('downloads'), modebar=$('modebar'),
+  autoN=$('autoN'), autoBtn=$('autoBtn');
 
-dropzone.addEventListener('click', () => fileInput.click());
-dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
-dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
-dropzone.addEventListener('drop', e => {
-  e.preventDefault();
-  dropzone.classList.remove('drag');
-  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-});
-fileInput.addEventListener('change', e => {
-  if (e.target.files.length) handleFile(e.target.files[0]);
+let pdfBytes=null, pageCount=0, currentFilename='document', mode='cut';
+let order=[]; // sequence of original page numbers representing current output order
+let cutSet=new Set(), commonSet=new Set(), excludeSet=new Set();
+let partNames=[]; // custom filename base per part (no extension)
+let renderTask=null;
+let dragSrcPage=null;
+
+modebar.addEventListener('click', e=>{
+  const btn=e.target.closest('.modebtn'); if(!btn) return;
+  mode=btn.dataset.mode;
+  [...modebar.children].forEach(b=>b.classList.toggle('active', b===btn));
+  updateThumbDraggability();
 });
 
-async function handleFile(file) {
+autoBtn.addEventListener('click', ()=>{
+  const n=parseInt(autoN.value,10);
+  if(!n || n<1){ showError('1 이상의 숫자를 입력해주세요.'); return; }
+  autoSplitEveryN(n);
+});
+
+dropzone.addEventListener('click',()=>fileInput.click());
+dropzone.addEventListener('dragover',e=>{e.preventDefault();dropzone.classList.add('drag');});
+dropzone.addEventListener('dragleave',()=>dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop',e=>{e.preventDefault();dropzone.classList.remove('drag');
+  if(e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);});
+fileInput.addEventListener('change',e=>{ if(e.target.files.length) handleFile(e.target.files[0]); });
+
+async function handleFile(file){
   showError('');
-  if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-    showError('PDF 파일만 업로드할 수 있어요.');
-    return;
+  if(file.type!=='application/pdf' && !file.name.toLowerCase().endsWith('.pdf')){
+    showError('PDF 파일만 업로드할 수 있어요.'); return;
   }
-  currentFilename = file.name.replace(/\.pdf$/i, '');
-  const buf = await file.arrayBuffer();
-  try {
-    const doc = await PDFLib.PDFDocument.load(buf);
-    pageCount = doc.getPageCount();
-    pdfBytes = buf;
-  } catch (err) {
-    showError('PDF를 읽는 데 실패했어요. 파일이 손상되지 않았는지 확인해주세요.');
-    return;
-  }
+  currentFilename=file.name.replace(/\.pdf$/i,'');
+  const buf=await file.arrayBuffer();
+  try{
+    const doc=await PDFLib.PDFDocument.load(buf);
+    pageCount=doc.getPageCount();
+    pdfBytes=buf;
+  }catch(err){ showError('PDF를 읽는 데 실패했어요. 파일이 손상되지 않았는지 확인해주세요.'); return; }
 
-  fname.textContent = file.name;
-  fmeta.textContent = `${pageCount}쪽 · ${(file.size/1024/1024).toFixed(2)}MB`;
+  fname.textContent=file.name;
+  fmeta.textContent=`${pageCount}쪽 · ${(file.size/1024/1024).toFixed(2)}MB`;
   filecard.classList.add('show');
-  pageSection.style.display = 'block';
-  downloadsBox.innerHTML = '';
-  cutSet = new Set();
-  manualInput.value = '';
-  renderPagebar();
+  pageSection.style.display='block';
+  downloadsBox.innerHTML='';
+  order=Array.from({length:pageCount},(_,i)=>i+1);
+  cutSet=new Set(); commonSet=new Set(); excludeSet=new Set(); partNames=[];
+  manualInput.value=''; autoN.value='';
+  buildThumbGrid();
+  renderPreview();
+  renderThumbnails(buf);
+}
+
+function buildThumbGrid(){
+  thumbgrid.innerHTML='';
+  for(const p of order){
+    const cell=document.createElement('div');
+    cell.className='thumb'; cell.dataset.page=p;
+    const ph=document.createElement('div'); ph.className='ph'; ph.textContent=p;
+    cell.appendChild(ph);
+    const num=document.createElement('div'); num.className='pnum'; num.textContent=p;
+    cell.appendChild(num);
+    const tag=document.createElement('div'); tag.className='tag'; cell.appendChild(tag);
+
+    cell.addEventListener('click',()=>onPageClick(p));
+    cell.addEventListener('dragstart', e=>{
+      if(mode!=='reorder'){ e.preventDefault(); return; }
+      dragSrcPage=p; cell.classList.add('dragging');
+      e.dataTransfer.effectAllowed='move';
+      try{ e.dataTransfer.setData('text/plain', String(p)); }catch(err){}
+    });
+    cell.addEventListener('dragend', ()=>{ cell.classList.remove('dragging'); });
+    cell.addEventListener('dragover', e=>{ if(mode==='reorder') e.preventDefault(); });
+    cell.addEventListener('drop', e=>{
+      e.preventDefault();
+      if(mode!=='reorder' || dragSrcPage==null) return;
+      const targetPage=p;
+      if(targetPage===dragSrcPage){ dragSrcPage=null; return; }
+      reorderPages(dragSrcPage, targetPage);
+      dragSrcPage=null;
+    });
+
+    thumbgrid.appendChild(cell);
+  }
+  updateThumbDraggability();
+  refreshThumbStates();
+}
+
+function updateThumbDraggability(){
+  thumbgrid.querySelectorAll('.thumb').forEach(cell=>{
+    cell.draggable = (mode==='reorder');
+  });
+}
+
+function reorderPages(src, target){
+  const srcIdx=order.indexOf(src);
+  if(srcIdx===-1) return;
+  order.splice(srcIdx,1);
+  const tgtIdx=order.indexOf(target);
+  order.splice(tgtIdx,0,src);
+
+  const srcCell=thumbgrid.querySelector(`.thumb[data-page="${src}"]`);
+  const tgtCell=thumbgrid.querySelector(`.thumb[data-page="${target}"]`);
+  if(srcCell && tgtCell) thumbgrid.insertBefore(srcCell, tgtCell);
   renderPreview();
 }
 
-function renderPagebar() {
-  pagebar.innerHTML = '';
-  for (let i = 1; i <= pageCount; i++) {
-    const chip = document.createElement('div');
-    chip.className = 'pagechip';
-    chip.textContent = i;
-    if (i === pageCount) chip.style.visibility = 'hidden' === undefined ? '' : chip.style.visibility;
-    if (cutSet.has(i)) chip.classList.add('cut');
-    if (i < pageCount) {
-      chip.addEventListener('click', () => {
-        if (cutSet.has(i)) cutSet.delete(i); else cutSet.add(i);
-        syncManualFromCuts();
-        renderPagebar();
-        renderPreview();
-      });
-    } else {
-      chip.style.opacity = '0.35';
-      chip.style.cursor = 'default';
+async function renderThumbnails(buf){
+  if(renderTask) renderTask.cancelled=true;
+  const task={cancelled:false}; renderTask=task;
+  let pdf;
+  try{ pdf=await pdfjsLib.getDocument({data: buf.slice(0)}).promise; }
+  catch(e){ return; } // if rendering fails, number placeholders remain — tool still works
+  const dpr=Math.min(window.devicePixelRatio||1, 2);
+  for(let i=1;i<=pageCount;i++){
+    if(task.cancelled) return;
+    try{
+      const page=await pdf.getPage(i);
+      const vp0=page.getViewport({scale:1});
+      const targetW=110;
+      const scale=(targetW/vp0.width)*dpr;
+      const vp=page.getViewport({scale});
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.ceil(vp.width); canvas.height=Math.ceil(vp.height);
+      canvas.style.width='100%'; canvas.style.height='auto';
+      const ctx=canvas.getContext('2d');
+      await page.render({canvasContext:ctx, viewport:vp}).promise;
+      if(task.cancelled) return;
+      const cell=thumbgrid.querySelector(`.thumb[data-page="${i}"]`);
+      if(cell){ const ph=cell.querySelector('.ph'); if(ph) ph.replaceWith(canvas); }
+    }catch(e){ /* skip a failed page */ }
+  }
+}
+
+function onPageClick(i){
+  if(mode==='reorder') return; // dragging handles this mode
+  if(mode==='cut'){
+    const isLast = order[order.length-1] === i;
+    if(isLast) return;
+    cutSet.has(i)?cutSet.delete(i):cutSet.add(i);
+    syncManualFromCuts();
+  }else if(mode==='common'){
+    if(commonSet.has(i)) commonSet.delete(i);
+    else { commonSet.add(i); excludeSet.delete(i); }
+  }else if(mode==='exclude'){
+    if(excludeSet.has(i)) excludeSet.delete(i);
+    else { excludeSet.add(i); commonSet.delete(i); cutSet.delete(i); syncManualFromCuts(); }
+  }
+  refreshThumbStates(); renderPreview();
+}
+
+function refreshThumbStates(){
+  for(const i of order){
+    const cell=thumbgrid.querySelector(`.thumb[data-page="${i}"]`);
+    if(!cell) continue;
+    cell.classList.toggle('cut', cutSet.has(i));
+    cell.classList.toggle('common', commonSet.has(i));
+    cell.classList.toggle('exclude', excludeSet.has(i));
+    const tag=cell.querySelector('.tag');
+    if(tag){
+      if(commonSet.has(i)) tag.textContent='공통';
+      else if(excludeSet.has(i)) tag.textContent='제외';
+      else tag.textContent='';
     }
-    pagebar.appendChild(chip);
   }
 }
 
-function syncManualFromCuts() {
-  const sorted = Array.from(cutSet).sort((a,b)=>a-b);
-  manualInput.value = sorted.join(', ');
-}
-
-manualInput.addEventListener('input', () => {
-  const parsed = parseManual(manualInput.value);
-  cutSet = new Set(parsed);
-  renderPagebar();
-  renderPreview();
+function syncManualFromCuts(){ manualInput.value=Array.from(cutSet).sort((a,b)=>a-b).join(', '); }
+manualInput.addEventListener('input',()=>{
+  cutSet=new Set(parseManual(manualInput.value)); refreshThumbStates(); renderPreview();
 });
+function parseManual(str){ return str.split(',').map(s=>parseInt(s.trim(),10))
+  .filter(n=>!isNaN(n)&&n>=1&&n<=pageCount&&!excludeSet.has(n)&&order[order.length-1]!==n); }
 
-function parseManual(str) {
-  return str.split(',')
-    .map(s => parseInt(s.trim(), 10))
-    .filter(n => !isNaN(n) && n >= 1 && n < pageCount);
-}
+function getNormalPagesOrdered(){ return order.filter(p=>!commonSet.has(p)&&!excludeSet.has(p)); }
 
-function getRanges() {
-  const cuts = Array.from(cutSet).sort((a,b)=>a-b);
-  const ranges = [];
-  let start = 1;
-  for (const c of cuts) {
-    ranges.push([start, c]);
-    start = c + 1;
+function autoSplitEveryN(n){
+  cutSet=new Set();
+  const normal=getNormalPagesOrdered();
+  for(let i=0;i<normal.length-1;i++){
+    if((i+1)%n===0) cutSet.add(normal[i]);
   }
-  ranges.push([start, pageCount]);
-  return ranges;
+  syncManualFromCuts(); refreshThumbStates(); renderPreview();
 }
 
-function renderPreview() {
-  preview.innerHTML = '';
-  if (!pageCount) return;
-  const ranges = getRanges();
-  ranges.forEach((r, idx) => {
-    const div = document.createElement('div');
-    div.className = 'part';
-    const label = document.createElement('span');
-    label.className = 'label';
-    label.textContent = `PART ${idx+1}`;
-    const range = document.createElement('span');
-    range.className = 'range';
-    range.textContent = r[0] === r[1] ? `${r[0]}쪽` : `${r[0]}–${r[1]}쪽 (${r[1]-r[0]+1}쪽)`;
-    div.appendChild(label);
-    div.appendChild(range);
+function getParts(){
+  const normal=getNormalPagesOrdered();
+  const commons=Array.from(commonSet);
+  commons.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  const segments=[]; let cur=[];
+  for(const p of normal){ cur.push(p); if(cutSet.has(p)){ segments.push(cur); cur=[]; } }
+  if(cur.length) segments.push(cur);
+  if(segments.length===0) segments.push([]);
+  return segments.map(seg=>{
+    const merged=[...seg,...commons];
+    merged.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+    return merged;
+  });
+}
+
+function fmtPages(list){
+  if(!list.length) return '(빈 파일)';
+  const parts=[]; let s=list[0], prev=list[0];
+  for(let k=1;k<list.length;k++){ if(list[k]===prev+1){prev=list[k];continue;}
+    parts.push(s===prev?`${s}`:`${s}–${prev}`); s=prev=list[k]; }
+  parts.push(s===prev?`${s}`:`${s}–${prev}`); return parts.join(', ');
+}
+
+function sanitizeFilename(str){
+  return str.replace(/[\\/:*?"<>|]/g,'_').trim();
+}
+
+function ensurePartNames(count){
+  while(partNames.length<count) partNames.push('');
+  partNames.length=count;
+}
+
+function renderPreview(){
+  preview.innerHTML=''; if(!pageCount) return;
+  const parts=getParts();
+  ensurePartNames(parts.length);
+  parts.forEach((pages,idx)=>{
+    const div=document.createElement('div'); div.className='part';
+
+    const top=document.createElement('div'); top.className='toprow';
+    const label=document.createElement('span'); label.className='label'; label.textContent=`PART ${idx+1}`;
+    const range=document.createElement('span'); range.className='range';
+    range.innerHTML=`${fmtPages(pages)}<small>${pages.length}쪽</small>`;
+    top.appendChild(label); top.appendChild(range);
+
+    const namewrap=document.createElement('div'); namewrap.className='namewrap';
+    const nameInput=document.createElement('input'); nameInput.type='text';
+    nameInput.placeholder=`${currentFilename}_part${idx+1}`;
+    nameInput.value=partNames[idx]||'';
+    nameInput.addEventListener('input',()=>{ partNames[idx]=nameInput.value; });
+    const ext=document.createElement('span'); ext.textContent='.pdf';
+    namewrap.appendChild(nameInput); namewrap.appendChild(ext);
+
+    div.appendChild(top); div.appendChild(namewrap);
     preview.appendChild(div);
   });
 }
 
-function showError(msg) {
-  if (!msg) { errorBox.classList.remove('show'); errorBox.textContent=''; return; }
-  errorBox.textContent = msg;
-  errorBox.classList.add('show');
-}
+function showError(msg){ if(!msg){errorBox.classList.remove('show');errorBox.textContent='';return;}
+  errorBox.textContent=msg; errorBox.classList.add('show'); }
 
-splitBtn.addEventListener('click', async () => {
+splitBtn.addEventListener('click',async()=>{
   showError('');
-  if (!pdfBytes) { showError('먼저 PDF를 업로드해주세요.'); return; }
-  const ranges = getRanges();
-  if (ranges.length < 2) { showError('분할 지점을 하나 이상 선택해주세요.'); return; }
+  if(!pdfBytes){ showError('먼저 PDF를 업로드해주세요.'); return; }
+  const parts=getParts().filter(p=>p.length>0);
+  if(parts.length<1){ showError('결과물이 비어 있어요. 설정을 확인해주세요.'); return; }
+  if(parts.length<2 && commonSet.size===0){ showError('분할 지점을 하나 이상 선택해주세요.'); return; }
 
-  splitBtn.disabled = true;
-  splitBtn.textContent = '분할 중...';
-  downloadsBox.innerHTML = '';
+  splitBtn.disabled=true; splitBtn.textContent='분할 중...'; downloadsBox.innerHTML='';
+  try{
+    const srcDoc=await PDFLib.PDFDocument.load(pdfBytes);
+    for(let idx=0; idx<parts.length; idx++){
+      const pages=parts[idx];
+      const newDoc=await PDFLib.PDFDocument.create();
+      const copied=await newDoc.copyPages(srcDoc, pages.map(p=>p-1));
+      copied.forEach(p=>newDoc.addPage(p));
+      const bytes=await newDoc.save();
+      const blob=new Blob([bytes],{type:'application/pdf'});
+      const base=sanitizeFilename(partNames[idx]&&partNames[idx].trim() ? partNames[idx] : `${currentFilename}_part${idx+1}`);
+      const filename=`${base}.pdf`;
 
-  try {
-    const srcDoc = await PDFLib.PDFDocument.load(pdfBytes);
-    for (let idx = 0; idx < ranges.length; idx++) {
-      const [start, end] = ranges[idx];
-      const newDoc = await PDFLib.PDFDocument.create();
-      const indices = [];
-      for (let p = start; p <= end; p++) indices.push(p - 1);
-      const copied = await newDoc.copyPages(srcDoc, indices);
-      copied.forEach(p => newDoc.addPage(p));
-      const bytes = await newDoc.save();
-      const blob = new Blob([bytes], { type: 'application/pdf' });
-      const filename = `${currentFilename}_part${idx+1}_p${start}-${end}.pdf`;
-
-      const row = document.createElement('div');
-      row.className = 'dl';
-
-      const left = document.createElement('div');
-      left.style.display = 'flex';
-      left.style.flexDirection = 'column';
-      const nameEl = document.createElement('span');
-      nameEl.textContent = filename;
-      nameEl.style.fontFamily = 'var(--mono)';
-      nameEl.style.fontSize = '12px';
-      const sizeEl = document.createElement('span');
-      sizeEl.textContent = `${end-start+1}쪽`;
-      sizeEl.style.fontSize = '11px';
-      sizeEl.style.color = '#a39c8a';
-      left.appendChild(nameEl);
-      left.appendChild(sizeEl);
-
-      const btn = document.createElement('button');
-      btn.className = 'savebtn';
-      btn.textContent = '저장 / 공유';
-      btn.addEventListener('click', () => saveOrShare(blob, filename, btn));
-
-      row.appendChild(left);
-      row.appendChild(btn);
-      downloadsBox.appendChild(row);
+      const row=document.createElement('div'); row.className='dl';
+      const left=document.createElement('div'); left.style.display='flex'; left.style.flexDirection='column';
+      const nameEl=document.createElement('span'); nameEl.textContent=filename;
+      nameEl.style.fontFamily='var(--mono)'; nameEl.style.fontSize='12px'; nameEl.style.wordBreak='break-all';
+      const sizeEl=document.createElement('span'); sizeEl.textContent=`${fmtPages(pages)} · ${pages.length}쪽`;
+      sizeEl.style.fontSize='11px'; sizeEl.style.color='#a39c8a';
+      left.appendChild(nameEl); left.appendChild(sizeEl);
+      const btn=document.createElement('button'); btn.className='savebtn'; btn.textContent='저장 / 공유';
+      btn.addEventListener('click',()=>saveOrShare(blob,filename,btn));
+      row.appendChild(left); row.appendChild(btn); downloadsBox.appendChild(row);
     }
-  } catch (err) {
-    showError('분할 중 오류가 발생했어요: ' + err.message);
-  } finally {
-    splitBtn.disabled = false;
-    splitBtn.textContent = '분할해서 다운로드';
-  }
+  }catch(err){ showError('분할 중 오류가 발생했어요: '+err.message); }
+  finally{ splitBtn.disabled=false; splitBtn.textContent='분할해서 다운로드'; }
 });
 
-async function saveOrShare(blob, filename, btn) {
-  const originalText = btn.textContent;
-  try {
-    if (window.File && navigator.canShare) {
-      const file = new File([blob], filename, { type: 'application/pdf' });
-      if (navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: filename });
-        return;
-      }
+async function saveOrShare(blob,filename,btn){
+  const original=btn.textContent;
+  try{
+    if(window.File && navigator.canShare){
+      const file=new File([blob],filename,{type:'application/pdf'});
+      if(navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); return; }
     }
-  } catch (e) {
-    if (e && e.name === 'AbortError') return; // user cancelled share sheet, don't fall back
-  }
-
-  // Fallback: try a normal anchor download first (works on most desktop browsers)
-  try {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-    btn.textContent = '✓ 다운로드 시도됨';
-    setTimeout(() => { btn.textContent = originalText; }, 2000);
-    return;
-  } catch (e) {}
-
-  // Last resort: open as a data URL in a new tab so the user can use the PDF
-  // viewer's own share/save button (reliable on iOS Safari)
-  const reader = new FileReader();
-  reader.onload = () => {
-    const win = window.open();
-    if (win) {
-      win.location.href = reader.result;
-    } else {
-      showError('새 탭이 차단됐어요. 팝업 차단을 해제하고 다시 시도해주세요.');
-    }
-  };
+  }catch(e){ if(e && e.name==='AbortError') return; }
+  try{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    btn.textContent='✓ 다운로드됨'; setTimeout(()=>{btn.textContent=original;},2000); return;
+  }catch(e){}
+  const reader=new FileReader();
+  reader.onload=()=>{ const win=window.open(); if(win) win.location.href=reader.result;
+    else showError('새 탭이 차단됐어요. 팝업 차단을 해제하고 다시 시도해주세요.'); };
   reader.readAsDataURL(blob);
+}
 }
 </script>
 </body>
